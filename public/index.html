@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Label Deal Generator</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-wrap">
+
+    <!-- ── Header ── -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-logo">◆</div>
+        <div>
+          <h1>Label Deal Generator</h1>
+          <p class="header-sub">AI-Powered Deal Proposal Builder</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── Step Indicator ── -->
+    <nav class="step-nav" id="stepNav">
+      <div class="step-item active" data-step="1">
+        <div class="step-circle">1</div>
+        <span>Artist Profile</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="2">
+        <div class="step-circle">2</div>
+        <span>Deal Structure</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="3">
+        <div class="step-circle">3</div>
+        <span>AI Analysis</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="4">
+        <div class="step-circle">4</div>
+        <span>Calculator</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step-item" data-step="5">
+        <div class="step-circle">5</div>
+        <span>Proposal</span>
+      </div>
+    </nav>
+
+    <!-- ── Main ── -->
+    <main class="main-content">
+
+      <!-- ════════════════════════════════════════════════════ STEP 1 -->
+      <section class="step-panel active" id="step-1">
+        <div class="section-header">
+          <h2>Artist Profile</h2>
+          <p>Search for an artist to auto-fill streaming data, or enter stats manually. Upload screenshots for AI extraction.</p>
+        </div>
+
+        <!-- Search Card -->
+        <div class="card search-card">
+          <h3 class="card-title">Artist Search <span class="badge">Pulls Spotify data automatically</span></h3>
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <span class="search-icon">⌕</span>
+              <input type="text" id="artistSearchInput" placeholder="Search artist name on Spotify…" autocomplete="off" />
+            </div>
+            <button class="btn-primary" id="searchBtn" onclick="searchArtist()">Search</button>
+          </div>
+          <div id="searchStatus" class="search-status" style="display:none"></div>
+          <div id="searchResults" class="search-results" style="display:none"></div>
+          <div id="selectedArtistBanner" class="selected-banner" style="display:none"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Basic Info</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label>Artist Name</label>
+              <input type="text" id="artistName" placeholder="e.g. Jane Doe" />
+            </div>
+            <div class="field">
+              <label>Label Name</label>
+              <input type="text" id="labelName" placeholder="e.g. Phantom Records" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Analytics Screenshots <span class="badge">Optional — AI will extract metrics</span></h3>
+          <div class="upload-grid">
+            <div class="upload-zone" id="uz-spotify" data-platform="Spotify for Artists">
+              <div class="upload-icon">🎵</div>
+              <div class="upload-label">Spotify for Artists</div>
+              <input type="file" accept="image/*" multiple class="upload-input" data-target="uz-spotify" />
+              <div class="upload-preview" id="prev-spotify"></div>
+            </div>
+            <div class="upload-zone" id="uz-apple" data-platform="Apple Music">
+              <div class="upload-icon">🍎</div>
+              <div class="upload-label">Apple Music Analytics</div>
+              <input type="file" accept="image/*" multiple class="upload-input" data-target="uz-apple" />
+              <div class="upload-preview" id="prev-apple"></div>
+            </div>
+            <div class="upload-zone" id="uz-tiktok" data-platform="TikTok">
+              <div class="upload-icon">📱</div>
+              <div class="upload-label">TikTok Analytics</div>
+              <input type="file" accept="image/*" multiple class="upload-input" data-target="uz-tiktok" />
+              <div class="upload-preview" id="prev-tiktok"></div>
+            </div>
+            <div class="upload-zone" id="uz-instagram" data-platform="Instagram">
+              <div class="upload-icon">📸</div>
+              <div class="upload-label">Instagram Insights</div>
+              <input type="file" accept="image/*" multiple class="upload-input" data-target="uz-instagram" />
+              <div class="upload-preview" id="prev-instagram"></div>
+            </div>
+            <div class="upload-zone" id="uz-youtube" data-platform="YouTube">
+              <div class="upload-icon">▶️</div>
+              <div class="upload-label">YouTube Analytics</div>
+              <input type="file" accept="image/*" multiple class="upload-input" data-target="uz-youtube" />
+              <div class="upload-preview" id="prev-youtube"></div>
+            </div>
+            <div class="upload-zone" id="uz-songstats" data-platform="Songstats / Other">
+              <div class="upload-icon">📊</div>
+              <div class="upload-label">Songstats / Other</div>
+              <input type="file" accept="image/*" multiple class="upload-input" data-target="uz-songstats" />
+              <div class="upload-preview" id="prev-songstats"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Streaming & Social Data <span class="badge">Manual entry — overrides screenshot extraction</span></h3>
+          <div class="grid-3">
+            <div class="field">
+              <label>Monthly Spotify Listeners</label>
+              <input type="number" id="monthlyListeners" placeholder="e.g. 250000" />
+            </div>
+            <div class="field">
+              <label>Monthly Streams (all DSPs)</label>
+              <input type="number" id="monthlyStreams" placeholder="e.g. 1200000" />
+            </div>
+            <div class="field">
+              <label>Playlist Adds</label>
+              <input type="number" id="playlistAdds" placeholder="e.g. 450" />
+            </div>
+            <div class="field">
+              <label>TikTok Followers</label>
+              <input type="number" id="tiktokFollowers" placeholder="e.g. 180000" />
+            </div>
+            <div class="field">
+              <label>Instagram Followers</label>
+              <input type="number" id="igFollowers" placeholder="e.g. 95000" />
+            </div>
+            <div class="field">
+              <label>YouTube Subscribers</label>
+              <input type="number" id="youtubeSubscribers" placeholder="e.g. 40000" />
+            </div>
+            <div class="field">
+              <label>Saves Rate (% of streams)</label>
+              <input type="number" id="savesRate" placeholder="e.g. 4.2" step="0.1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Additional Context</h3>
+          <div class="field">
+            <label>Touring history, press, sync placements, notable releases, brand deals, etc.</label>
+            <textarea id="additionalContext" rows="5" placeholder="e.g. — 3 sold-out US tours (avg 1,500 cap)&#10;— NPR Tiny Desk, Pigeons & Planes feature&#10;— Sync placement in Netflix series (2024)&#10;— Brand deal with Adidas&#10;— 2 EPs released independently, combined 8M streams"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════ STEP 2 -->
+      <section class="step-panel" id="step-2">
+        <div class="section-header">
+          <h2>Deal Structure</h2>
+          <p>Configure the terms for new masters, catalogue, and option periods.</p>
+        </div>
+
+        <!-- New Masters -->
+        <div class="card">
+          <h3 class="card-title accent">Period 1 — New Masters</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label>Number of Masters Committed</label>
+              <input type="number" id="numMasters" value="1" min="1" />
+            </div>
+            <div class="field">
+              <label>Advance Amount ($)</label>
+              <input type="number" id="p1Advance" placeholder="e.g. 50000" />
+            </div>
+            <div class="field">
+              <label>Recording Budget ($)</label>
+              <input type="number" id="p1Recording" placeholder="e.g. 20000" />
+            </div>
+            <div class="field">
+              <label>Marketing Budget ($)</label>
+              <input type="number" id="p1Marketing" placeholder="e.g. 30000" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Catalogue -->
+        <div class="card">
+          <div class="card-header-toggle">
+            <h3 class="card-title accent">Catalogue</h3>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="catalogueToggle" class="toggle-input" />
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              <span class="toggle-label">Include Catalogue</span>
+            </label>
+          </div>
+          <div id="catalogueFields" class="collapsible" style="display:none">
+            <div class="grid-2">
+              <div class="field">
+                <label>Number of Catalogue Titles</label>
+                <input type="number" id="numCatalogueTitles" placeholder="e.g. 12" />
+              </div>
+              <div class="field">
+                <label>Catalogue Advance ($)</label>
+                <input type="number" id="catAdvance" placeholder="e.g. 25000" />
+              </div>
+              <div class="field">
+                <label>Catalogue Marketing Budget ($)</label>
+                <input type="number" id="catMarketing" placeholder="e.g. 15000" />
+              </div>
+              <div class="field">
+                <label>Catalogue Royalty Rate (artist %)</label>
+                <input type="number" id="catRoyalty" value="50" min="0" max="100" step="1" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="toggle-wrap">
+                <input type="checkbox" id="catCrossCol" class="toggle-input" />
+                <div class="toggle-track"><div class="toggle-thumb"></div></div>
+                <span class="toggle-label">Cross-collateralize catalogue with new masters</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Option Period -->
+        <div class="card">
+          <div class="card-header-toggle">
+            <h3 class="card-title accent">Option Period</h3>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="optionToggle" class="toggle-input" />
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              <span class="toggle-label">Include Option Period</span>
+            </label>
+          </div>
+          <div id="optionFields" class="collapsible" style="display:none">
+            <div class="grid-2">
+              <div class="field">
+                <label>Masters Committed in Option Period</label>
+                <input type="number" id="optNumMasters" value="1" min="1" />
+              </div>
+              <div class="field">
+                <label>Option Advance ($)</label>
+                <input type="number" id="optAdvance" placeholder="e.g. 75000" />
+              </div>
+              <div class="field">
+                <label>Option Recording Budget ($)</label>
+                <input type="number" id="optRecording" placeholder="e.g. 25000" />
+              </div>
+              <div class="field">
+                <label>Option Marketing Budget ($)</label>
+                <input type="number" id="optMarketing" placeholder="e.g. 40000" />
+              </div>
+              <div class="field">
+                <label>Option Trigger</label>
+                <select id="optTrigger">
+                  <option value="label">Label Option Only</option>
+                  <option value="mutual">Mutual Option</option>
+                  <option value="artist">Artist Option Only</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Exercise Window</label>
+                <select id="optWindow">
+                  <option value="30">30 days after Period 1 delivery</option>
+                  <option value="60" selected>60 days after Period 1 delivery</option>
+                  <option value="90">90 days after Period 1 delivery</option>
+                  <option value="120">120 days after Period 1 delivery</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Option Period Notes</label>
+              <textarea id="optNotes" rows="3" placeholder="e.g. Option triggered only upon delivery and commercial release of all Period 1 masters"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Global Terms -->
+        <div class="card">
+          <h3 class="card-title accent">Global Deal Terms</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label>Distribution Fee (%)</label>
+              <input type="number" id="distroFee" value="20" min="0" max="50" step="0.5" />
+            </div>
+            <div class="field">
+              <label>Artist Split (% of net after marketing)</label>
+              <input type="number" id="splitPercent" value="50" min="0" max="100" step="1" />
+            </div>
+          </div>
+          <div class="toggle-row">
+            <label class="toggle-wrap">
+              <input type="checkbox" id="allRecoupable" class="toggle-input" checked />
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              <span class="toggle-label">All budgets fully recoupable</span>
+            </label>
+            <label class="toggle-wrap">
+              <input type="checkbox" id="crossCollateralized" class="toggle-input" />
+              <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              <span class="toggle-label">Cross-collateralize all periods</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════ STEP 3 -->
+      <section class="step-panel" id="step-3">
+        <div class="section-header">
+          <h2>AI Analysis</h2>
+          <p>Claude will extract metrics from screenshots, recommend budgets, and flag anything unusual.</p>
+        </div>
+
+        <div id="analyzePrompt" class="card analyze-prompt">
+          <div class="analyze-icon">◆</div>
+          <p>Click below to run the AI analysis. Claude will review your artist data and suggest deal parameters based on today's market.</p>
+          <button class="btn-primary btn-lg" id="analyzeBtn" onclick="runAnalysis()">
+            Run AI Analysis
+          </button>
+        </div>
+
+        <div id="analyzeLoading" class="card analyze-loading" style="display:none">
+          <div class="spinner"></div>
+          <p>Claude is analyzing your artist data…</p>
+        </div>
+
+        <div id="analyzeResults" style="display:none">
+          <!-- Extracted Metrics -->
+          <div class="card" id="metricsCard">
+            <h3 class="card-title">Extracted Metrics from Screenshots</h3>
+            <div id="metricsContent"></div>
+          </div>
+
+          <!-- Budget Recommendations -->
+          <div class="card">
+            <h3 class="card-title">Budget Recommendations</h3>
+            <div id="recommendationsContent"></div>
+          </div>
+
+          <!-- Red Flags -->
+          <div class="card" id="redFlagsCard" style="display:none">
+            <h3 class="card-title">⚠ Red Flags</h3>
+            <div id="redFlagsContent"></div>
+          </div>
+
+          <!-- Overall -->
+          <div class="card">
+            <h3 class="card-title">Overall Assessment</h3>
+            <p id="overallAssessment" class="assessment-text"></p>
+            <p id="marketContext" class="market-context-text"></p>
+          </div>
+
+          <div class="card analysis-summary-row">
+            <div class="summary-stat">
+              <div class="stat-label">Est. Annual Revenue</div>
+              <div class="stat-value" id="estAnnualRevenue">—</div>
+            </div>
+            <div class="summary-stat">
+              <div class="stat-label">Recoupment (Flat)</div>
+              <div class="stat-value" id="estRecoupFlat">—</div>
+            </div>
+            <div class="summary-stat">
+              <div class="stat-label">Recoupment (Realistic)</div>
+              <div class="stat-value" id="estRecoupRealistic">—</div>
+            </div>
+          </div>
+
+          <div class="apply-bar">
+            <button class="btn-primary" onclick="applyAndContinue()">
+              Apply Recommendations & Open Calculator →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════ STEP 4 -->
+      <section class="step-panel" id="step-4">
+        <div class="section-header">
+          <h2>Deal Calculator</h2>
+          <p>Adjust any value — projections and the chart update in real time.</p>
+        </div>
+
+        <!-- Scenario Toggle -->
+        <div class="scenario-bar">
+          <span class="scenario-label">Scenario:</span>
+          <button class="scenario-btn active" id="scen-flat" onclick="setScenario('flat')">Flat</button>
+          <button class="scenario-btn" id="scen-realistic" onclick="setScenario('realistic')">Realistic</button>
+          <button class="scenario-btn" id="scen-breakout" onclick="setScenario('breakout')">Breakout</button>
+          <span class="scenario-desc" id="scenarioDesc">0% growth — streams hold constant</span>
+        </div>
+
+        <div class="calc-layout">
+          <!-- Left: Sliders -->
+          <div class="calc-controls">
+
+            <div class="card">
+              <h3 class="card-title">Revenue Assumptions</h3>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Monthly Listeners</label>
+                  <input type="number" id="c_listeners" class="calc-num" />
+                </div>
+                <input type="range" id="s_listeners" min="0" max="5000000" step="10000" class="slider" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Streams per Listener / Month</label>
+                  <input type="number" id="c_streamsPerListener" class="calc-num" step="0.1" />
+                </div>
+                <input type="range" id="s_streamsPerListener" min="1" max="10" step="0.1" class="slider" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Blended Per-Stream Rate ($)</label>
+                  <input type="number" id="c_streamRate" class="calc-num" step="0.0001" />
+                </div>
+                <input type="range" id="s_streamRate" min="0.001" max="0.015" step="0.0001" class="slider" />
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Period 1 — New Masters</h3>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Advance ($)</label>
+                  <input type="number" id="c_advance" class="calc-num" />
+                </div>
+                <input type="range" id="s_advance" min="0" max="1000000" step="5000" class="slider" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Recording Budget ($)</label>
+                  <input type="number" id="c_recording" class="calc-num" />
+                </div>
+                <input type="range" id="s_recording" min="0" max="300000" step="2500" class="slider" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Marketing Budget ($)</label>
+                  <input type="number" id="c_marketing" class="calc-num" />
+                </div>
+                <input type="range" id="s_marketing" min="0" max="500000" step="5000" class="slider" />
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Deal Terms</h3>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Distribution Fee (%)</label>
+                  <input type="number" id="c_distroFee" class="calc-num" />
+                </div>
+                <input type="range" id="s_distroFee" min="0" max="40" step="0.5" class="slider" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Artist Split (%)</label>
+                  <input type="number" id="c_split" class="calc-num" />
+                </div>
+                <input type="range" id="s_split" min="30" max="70" step="1" class="slider" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Marketing Amortization (months)</label>
+                  <input type="number" id="c_mktgMonths" class="calc-num" />
+                </div>
+                <input type="range" id="s_mktgMonths" min="1" max="36" step="1" class="slider" />
+              </div>
+            </div>
+
+            <!-- Catalogue section (shown conditionally) -->
+            <div class="card" id="calcCatalogueCard" style="display:none">
+              <h3 class="card-title">Catalogue</h3>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Catalogue Advance ($)</label>
+                  <input type="number" id="c_catAdvance" class="calc-num" />
+                </div>
+                <input type="range" id="s_catAdvance" min="0" max="500000" step="5000" class="slider" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Catalogue Marketing ($)</label>
+                  <input type="number" id="c_catMarketing" class="calc-num" />
+                </div>
+                <input type="range" id="s_catMarketing" min="0" max="200000" step="2500" class="slider" />
+              </div>
+            </div>
+
+            <!-- Option section (shown conditionally) -->
+            <div class="card" id="calcOptionCard" style="display:none">
+              <h3 class="card-title">Option Period</h3>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Option Advance ($)</label>
+                  <input type="number" id="c_optAdvance" class="calc-num" />
+                </div>
+                <input type="range" id="s_optAdvance" min="0" max="1000000" step="5000" class="slider" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Option Recording ($)</label>
+                  <input type="number" id="c_optRecording" class="calc-num" />
+                </div>
+                <input type="range" id="s_optRecording" min="0" max="300000" step="2500" class="slider" />
+              </div>
+              <div class="slider-field">
+                <div class="slider-row">
+                  <label>Option Marketing ($)</label>
+                  <input type="number" id="c_optMarketing" class="calc-num" />
+                </div>
+                <input type="range" id="s_optMarketing" min="0" max="500000" step="5000" class="slider" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Chart + Metrics -->
+          <div class="calc-chart-col">
+            <div class="card chart-card">
+              <div class="chart-header-row">
+                <h3 class="card-title">Recoupment Curve</h3>
+                <div class="chart-view-toggle">
+                  <button class="view-btn active" id="view-p1" onclick="setChartView('p1')">Period 1</button>
+                  <button class="view-btn" id="view-combined" onclick="setChartView('combined')" style="display:none">Combined</button>
+                </div>
+              </div>
+              <canvas id="recoupmentChart"></canvas>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Key Metrics Snapshot</h3>
+              <div class="metrics-snapshot" id="metricsSnapshot"></div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Month-by-Month (First 24 Months)</h3>
+              <div class="table-scroll">
+                <table class="data-table" id="monthlyTable">
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>Revenue Pool</th>
+                      <th>Unrecouped</th>
+                      <th>Artist Earned</th>
+                      <th>Label Earned</th>
+                    </tr>
+                  </thead>
+                  <tbody id="monthlyTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════════════════════════ STEP 5 -->
+      <section class="step-panel" id="step-5">
+        <div class="section-header">
+          <h2>Deal Proposal</h2>
+          <p>Polished proposal ready to share with an artist or manager.</p>
+        </div>
+        <div class="proposal-actions">
+          <button class="btn-secondary" onclick="window.print()">🖨 Print / Save PDF</button>
+          <button class="btn-secondary" onclick="regenerateProposal()">↺ Regenerate</button>
+        </div>
+        <div id="proposalDoc"></div>
+      </section>
+
+    </main><!-- /main-content -->
+
+    <!-- ── Nav Buttons ── -->
+    <div class="nav-footer" id="navFooter">
+      <button class="btn-secondary" id="btnBack" onclick="prevStep()" style="display:none">← Back</button>
+      <button class="btn-primary" id="btnNext" onclick="nextStep()">Continue →</button>
+    </div>
+
+  </div><!-- /app-wrap -->
+
+  <script src="app.js"></script>
+</body>
+</html>
